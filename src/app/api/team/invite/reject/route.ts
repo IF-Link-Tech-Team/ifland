@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { readMockData, writeMockData } from "@/lib/mock";
 import { getCurrentBuilderId } from "@/lib/auth";
+import { getDataSource } from "@/lib/data-source";
 
 export async function POST(request: Request) {
   const builderId = getCurrentBuilderId();
@@ -15,17 +15,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "请提供队伍 ID" }, { status: 400 });
   }
 
-  const data = readMockData();
-  const targetTeam = data.teams.find((t) => t.teamId === teamId);
+  const ds = getDataSource();
+  const targetTeam = await ds.getTeamByTeamId(teamId);
 
   if (!targetTeam) {
     return NextResponse.json({ ok: false, error: "队伍不存在" }, { status: 404 });
   }
 
-  targetTeam.pendingInvites = targetTeam.pendingInvites.filter((id) => id !== builderId);
+  await ds.removePendingInvite(teamId, builderId);
 
-  writeMockData(data);
-
-  await new Promise((r) => setTimeout(r, 500));
   return NextResponse.json({ ok: true, data: { teamId } });
 }

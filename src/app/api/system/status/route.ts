@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import { readMockData } from "@/lib/mock";
+import { getDataSource } from "@/lib/data-source";
 
 export async function GET() {
-  const data = readMockData();
-
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  const ds = getDataSource();
+  const systemConfig = await ds.getSystemStatus();
 
   return NextResponse.json({
     ok: true,
     data: {
-      marqueeNotice: data.system.marqueeNotice,
-      endTime: data.system.endTime,
+      marqueeNotice: systemConfig.marqueeNotice,
+      endTime: systemConfig.endTime,
     },
   });
 }

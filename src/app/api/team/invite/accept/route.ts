@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { readMockData, writeMockData } from "@/lib/mock";
 import { getCurrentBuilderId } from "@/lib/auth";
+import { getDataSource } from "@/lib/data-source";
 
 export async function POST(request: Request) {
   const builderId = getCurrentBuilderId();
@@ -15,8 +15,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "请提供队伍 ID" }, { status: 400 });
   }
 
-  const data = readMockData();
-  const currentUser = data.users.find((u) => u.builderId === builderId);
+  const ds = getDataSource();
+  const currentUser = await ds.getUserByBuilderId(builderId);
   if (!currentUser) {
     return NextResponse.json({ ok: false, error: "用户不存在" }, { status: 404 });
   }
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "你已加入队伍，不能接受其他邀请" }, { status: 400 });
   }
 
-  const targetTeam = data.teams.find((t) => t.teamId === teamId);
+  const targetTeam = await ds.getTeamByTeamId(teamId);
   if (!targetTeam) {
     return NextResponse.json({ ok: false, error: "队伍不存在" }, { status: 404 });
   }
@@ -38,19 +38,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "队伍已满" }, { status: 400 });
   }
 
-  targetTeam.memberIds.push(builderId);
-  targetTeam.pendingInvites = targetTeam.pendingInvites.filter((id) => id !== builderId);
+  await ds.addTeamMember(teamId, builderId);
+  await ds.removePendingInvite(teamId, builderId);
+  await ds.updateUserTeamId(builderId, teamId);
+  await ds.removePendingInviteFromAllTeamsExcept(builderId, teamId);
 
-  currentUser.teamId = teamId;
-
-  for (const otherTeam of data.teams) {
-    if (otherTeam.teamId === teamId) continue;
-    otherTeam.pendingInvites = otherTeam.pendingInvites.filter((id) => id !== builderId);
-  }
-
-  writeMockData(data);
-
-  await new Promise((r) => setTimeout(r, 500));
   return NextResponse.json({
     ok: true,
     data: { builderId, teamId, teamName: targetTeam.name },

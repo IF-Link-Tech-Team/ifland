@@ -32,6 +32,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# feishu dev scaffold (contains secrets)
+/feishu/
+
 # test results
 /test-results/
 /playwright-report/

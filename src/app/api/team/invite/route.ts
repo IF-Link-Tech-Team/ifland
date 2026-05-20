@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { readMockData, writeMockData } from "@/lib/mock";
 import { getCurrentBuilderId } from "@/lib/auth";
+import { getDataSource } from "@/lib/data-source";
 
 export async function POST(request: Request) {
   const builderId = getCurrentBuilderId();
@@ -19,14 +19,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "不能邀请自己" }, { status: 400 });
   }
 
-  const data = readMockData();
-  const currentUser = data.users.find((u) => u.builderId === builderId);
+  const ds = getDataSource();
+  const currentUser = await ds.getUserByBuilderId(builderId);
 
   if (!currentUser) {
     return NextResponse.json({ ok: false, error: "用户不存在" }, { status: 404 });
   }
 
-  const targetUser = data.users.find((u) => u.builderId === targetBuilderId);
+  const targetUser = await ds.getUserByBuilderId(targetBuilderId);
   if (!targetUser) {
     return NextResponse.json({ ok: false, error: "目标 Builder 号不存在" }, { status: 404 });
   }
@@ -36,14 +36,15 @@ export async function POST(request: Request) {
   }
 
   if (currentUser.teamId !== null) {
-    const team = data.teams.find((t) => t.teamId === currentUser.teamId);
+    const team = await ds.getTeamByTeamId(currentUser.teamId);
     if (team && team.pendingInvites.includes(targetBuilderId)) {
       return NextResponse.json({ ok: false, error: "已向该选手发送过邀请" }, { status: 400 });
     }
   }
 
   if (currentUser.teamId === null) {
-    const maxNum = data.teams
+    const allTeams = await ds.getAllTeams();
+    const maxNum = allTeams
       .map((t) => parseInt(t.teamId.split("-")[1], 10))
       .reduce((max, n) => (n > max ? n : max), 0);
     const newTeamId = `T-${String(maxNum + 1).padStart(3, "0")}`;
@@ -59,19 +60,16 @@ export async function POST(request: Request) {
       abnormalMark: null,
     };
 
-    data.teams.push(newTeam);
-    currentUser.teamId = newTeamId;
+    await ds.createTeam(newTeam);
+    await ds.updateUserTeamId(builderId, newTeamId);
 
-    writeMockData(data);
-
-    await new Promise((r) => setTimeout(r, 500));
     return NextResponse.json({
       ok: true,
       data: { teamId: newTeamId, teamName: "新建队伍", targetBuilderId },
     });
   }
 
-  const team = data.teams.find((t) => t.teamId === currentUser.teamId);
+  const team = await ds.getTeamByTeamId(currentUser.teamId);
   if (!team || team.captainId !== builderId) {
     return NextResponse.json({ ok: false, error: "仅队长可发送邀请" }, { status: 403 });
   }
@@ -80,11 +78,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "队伍已满（含待处理邀请）" }, { status: 400 });
   }
 
-  team.pendingInvites.push(targetBuilderId);
+  await ds.addPendingInvite(team.teamId, targetBuilderId);
 
-  writeMockData(data);
-
-  await new Promise((r) => setTimeout(r, 500));
   return NextResponse.json({
     ok: true,
     data: { teamId: team.teamId, targetBuilderId },

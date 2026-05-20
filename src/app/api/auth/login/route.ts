@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readMockData } from "@/lib/mock";
+import { getDataSource } from "@/lib/data-source";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -9,8 +9,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "请输入 Builder 号" }, { status: 400 });
   }
 
-  const data = readMockData();
-  const user = data.users.find((u) => u.builderId === builderId);
+  const ds = getDataSource();
+  const user = await ds.getUserByBuilderId(builderId);
 
   if (!user) {
     return NextResponse.json({ ok: false, error: "Builder 号不存在" }, { status: 401 });

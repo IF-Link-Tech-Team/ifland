@@ -1,15 +1,15 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
-import { readMockData } from "@/lib/mock";
+import { getDataSource } from "@/lib/data-source";
+import type { User } from "@/types";
 
 export function getCurrentBuilderId(): string | null {
   const cookieStore = cookies();
   return cookieStore.get("auth_token")?.value ?? null;
 }
 
-export function getCurrentUser() {
+export async function getCurrentUser(): Promise<User | null> {
   const builderId = getCurrentBuilderId();
   if (!builderId) return null;
-  const data = readMockData();
-  return data.users.find((u) => u.builderId === builderId) ?? null;
+  const ds = getDataSource();
+  return ds.getUserByBuilderId(builderId);
 }

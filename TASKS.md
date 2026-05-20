@@ -169,25 +169,27 @@
 
 ### T06: 飞书多维表格 API 对接
 
-- [ ] 在代码库 `src/lib/feishu.ts` 中封装飞书 API 调用的 Service 层（使用 `fetch`），处理 App Access Token 的获取与自动刷新缓存。
-- [ ] 将 `TASKS.md` 中所有 API 路由的实现，从"读写 `mock_data.json`"切换为"调用飞书 Service"。
-- [ ] 飞书侧的"单向关联"字段，通过飞书 API 的记录关联接口处理（不必在 JSON 侧维护）。
-- [ ] 在中转后端增加简单的内存缓存（针对 `GET /api/system/status` 进行限流保护，避免每次轮询都请求飞书）。
-- [ ] 在 `.env.example` 中提前写入以下飞书基建环境变量（不含真实值），供人类填写：
+- [x] 在代码库 `src/lib/feishu-client.ts` + `src/lib/data-source/feishu.ts` 中封装飞书 API 调用的 Service 层（使用 `fetch`），处理 App Access Token 的获取与自动刷新缓存。
+- [x] 将 `TASKS.md` 中所有 API 路由的实现，从"读写 `mock_data.json`"切换为"调用飞书 Service"。
+- [x] 飞书侧的"单向关联"字段，通过飞书 API 的记录关联接口处理（不必在 JSON 侧维护）。
+- [x] 在中转后端增加简单的内存缓存（针对 `GET /api/system/status` 进行限流保护，避免每次轮询都请求飞书）。
+- [x] 在 `.env.example` 中提前写入以下飞书基建环境变量（不含真实值），供人类填写：
   - `FEISHU_APP_ID`
   - `FEISHU_APP_SECRET`
   - `FEISHU_BASE_APP_TOKEN`（飞书多维表格的 App Token，从表格 URL 中提取）
   - `FEISHU_TABLE_ID_USERS`（用户表的 Table ID）
   - `FEISHU_TABLE_ID_TEAMS`（团队表的 Table ID）
   - `FEISHU_TABLE_ID_SYSTEM`（系统控制台的 Table ID）
-- [ ] **[✋ 人类交互点 - T06 验收 Checklist]**
+- [x] **[✋ 人类交互点 - T06 验收 Checklist]**
 
   **请人类执行以下操作：**
-  - [ ] 在项目根目录创建 `.env.local`，填入真实的 `FEISHU_APP_ID`、`FEISHU_APP_SECRET`。
-  - [ ] **前往飞书多维表格后台**，从表格 URL 中提取 `FEISHU_BASE_APP_TOKEN`（格式如 `https://feishu.cn/base/Bxxxxxxxx` 中的 `Bxxxxxxxx` 部分）。
-  - [ ] 在飞书多维表格中，分别进入用户表、团队表、系统控制台的设置页，获取各自的 `TABLE_ID`（格式如 `tblxxxxxxxxxxxx`），填入 `.env.local` 对应的 `FEISHU_TABLE_ID_USERS`、`FEISHU_TABLE_ID_TEAMS`、`FEISHU_TABLE_ID_SYSTEM`。
-  - [ ] 确认所有 6 个环境变量已填写完毕后告知 AI，AI 将运行本地集成测试。
-  - [ ] AI 测试完成后，人类在飞书多维表格中手动添加一个用户/修改一条数据，验证 Dashboard 是否正确读取飞书数据。
+  - [x] 在项目根目录创建 `.env.local`，填入真实的 `FEISHU_APP_ID`、`FEISHU_APP_SECRET`。
+  - [x] **前往飞书多维表格后台**，从表格 URL 中提取 `FEISHU_BASE_APP_TOKEN`（格式如 `https://feishu.cn/base/Bxxxxxxxx` 中的 `Bxxxxxxxx` 部分）。
+  - [x] 在飞书多维表格中，分别进入用户表、团队表、系统控制台的设置页，获取各自的 `TABLE_ID`（格式如 `tblxxxxxxxxxxxx`），填入 `.env.local` 对应的 `FEISHU_TABLE_ID_USERS`、`FEISHU_TABLE_ID_TEAMS`、`FEISHU_TABLE_ID_SYSTEM`。
+  - [x] 确认所有 6 个环境变量已填写完毕后告知 AI，AI 将运行本地集成测试。
+  - [x] AI 测试完成后，人类在飞书多维表格中手动添加一个用户/修改一条数据，验证 Dashboard 是否正确读取飞书数据。
+  - [x] 队长修改队伍状态后大屏实时更新（飞书 CDN 缓存问题已通过乐观写入缓存 + 时间戳方案修复，详见 `T06_FEISHU_FIX_REPORT.md` 第七节）。
+  - [x] 公屏广播功能：飞书系统表修改跑马灯通知后大屏 5 秒内更新。
 
 ---
 

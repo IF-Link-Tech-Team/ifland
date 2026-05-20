@@ -62,28 +62,27 @@ export default function DashboardPage() {
       }
 
       if (u.teamId) {
-        const teamsRes = await fetch("/api/screen/teams");
-        const teamsBody = await teamsRes.json();
-        if (teamsBody.ok) {
-          const t = (teamsBody.data as Team[]).find(
-            (t: Team) => t.teamId === u.teamId
-          );
-          if (t) {
-            setTeam(t);
-            const members: TeamMember[] = [];
-            for (const mid of t.memberIds) {
-              if (mid === u.builderId) {
-                members.push({ builderId: u.builderId, name: u.name, role: u.role });
-              } else {
-                members.push({
-                  builderId: mid,
-                  name: `选手(${mid})`,
-                  role: "",
-                });
-              }
+        const teamRes = await fetch(`/api/team/detail?teamId=${encodeURIComponent(u.teamId)}`);
+        const teamBody = await teamRes.json();
+        if (teamBody.ok && teamBody.data) {
+          const t: Team = teamBody.data;
+          setTeam(t);
+          const members: TeamMember[] = [];
+          for (const mid of t.memberIds) {
+            if (mid === u.builderId) {
+              members.push({ builderId: u.builderId, name: u.name, role: u.role });
+            } else {
+              members.push({
+                builderId: mid,
+                name: `选手(${mid})`,
+                role: "",
+              });
             }
-            setTeamMembers(members);
           }
+          setTeamMembers(members);
+        } else {
+          setTeam(null);
+          setTeamMembers([]);
         }
       } else {
         setTeam(null);
@@ -96,6 +95,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchData();
+    const interval = setInterval(fetchData, 5000);
+    return () => clearInterval(interval);
   }, [fetchData, refreshKey]);
 
   const handleRefresh = () => setRefreshKey((k) => k + 1);

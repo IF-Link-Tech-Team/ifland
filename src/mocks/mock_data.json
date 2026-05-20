@@ -19,7 +19,7 @@
       "avatar": "",
       "role": "WEAVER",
       "bio": "喜欢写前端的设计师",
-      "teamId": "T-001",
+      "teamId": null,
       "abnormalMark": null
     },
     {
@@ -30,7 +30,7 @@
       "avatar": "",
       "role": "LINKER",
       "bio": "产品经理，擅长路演",
-      "teamId": "T-001",
+      "teamId": null,
       "abnormalMark": null
     },
     {
@@ -52,12 +52,10 @@
       "slogan": "用代码改变世界",
       "captainId": "111",
       "memberIds": [
-        "111",
-        "222",
-        "333"
+        "111"
       ],
       "pendingInvites": [],
-      "status": "Demo提交",
+      "status": "头脑风暴中",
       "abnormalMark": null
     },
     {
@@ -74,7 +72,7 @@
     }
   ],
   "system": {
-    "marqueeNotice": "距离提交还有 15 分钟",
+    "marqueeNotice": "",
     "endTime": "2026-05-20T17:00:00+08:00",
     "forceDisbandTrigger": null
   }
